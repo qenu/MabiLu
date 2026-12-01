@@ -4,12 +4,32 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>花朝之約 · Mabinogi Lookup</title>
+<script>
+/* Apply the saved look before the page draws, so it never flashes the wrong theme. app.js owns the controls. */
+(function () {
+  var d = document.documentElement, t = "auto", a = "jade";
+  try { t = localStorage.getItem("mabi.theme") || t; a = localStorage.getItem("mabi.accent") || a; } catch (e) {}
+  d.dataset.theme = t === "dark" || (t !== "light" && matchMedia("(prefers-color-scheme: dark)").matches) ? "dark" : "light";
+  d.dataset.accent = a;
+})();
+</script>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <main>
   <header class="top">
-    <h1>花朝之約 · Mabinogi Lookup</h1>
+    <div class="titlebar">
+      <h1>花朝之約 · Mabinogi Lookup</h1>
+      <div class="prefs" id="prefs">
+        <button type="button" class="cog" id="cog" aria-expanded="false" aria-controls="prefPanel" aria-label="外觀設定" title="外觀設定">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M19.65 10.02 L23.69 10.36 L23.69 13.64 L19.65 13.98 L18.81 16.01 L21.42 19.10 L19.10 21.42 L16.01 18.81 L13.98 19.65 L13.64 23.69 L10.36 23.69 L10.02 19.65 L7.99 18.81 L4.90 21.42 L2.58 19.10 L5.19 16.01 L4.35 13.98 L0.31 13.64 L0.31 10.36 L4.35 10.02 L5.19 7.99 L2.58 4.90 L4.90 2.58 L7.99 5.19 L10.02 4.35 L10.36 0.31 L13.64 0.31 L13.98 4.35 L16.01 5.19 L19.10 2.58 L21.42 4.90 L18.81 7.99Z M15.6 12a3.6 3.6 0 1 0-7.2 0a3.6 3.6 0 1 0 7.2 0Z"/></svg>
+        </button>
+        <div class="prefpanel" id="prefPanel" hidden>
+          <span class="seg small" id="themes" role="group" aria-label="明暗"></span>
+          <span class="swatches" id="accents" role="group" aria-label="主題色"></span>
+        </div>
+      </div>
+    </div>
     <div class="sub" id="sub" role="status">載入中…</div>
     <div class="seg" id="metrics" role="group" aria-label="指標"></div>
     <div class="stats" id="stats"></div>

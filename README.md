@@ -75,6 +75,12 @@ Static page. It reads `docs/series.json` and draws the tables and charts. No bui
 
 Publish: GitHub Settings > Pages > branch `main`, folder `/docs`.
 
+**Look:** the cog at the right of the title opens a bar that switches 自動 / 淺色 / 深色 (自動 follows the device) and the
+accent color (翡翠, 海藍, 紫藤, 櫻粉, 赤陶, 石墨). The cog rolls left and the buttons jump up behind it; clicking it again
+rolls it back and squeezes them flat (Escape also closes it; no animation when the device asks for reduced motion). Both are saved in the viewer's browser (`localStorage`: `mabi.theme`, `mabi.accent`),
+so each person keeps their own. The colors are in `docs/style.css`: `--a-<name>` for light, and again under
+`[data-theme=dark]`. Every accent passes 4.5:1 contrast in both themes; check a new one before adding it.
+
 ## Data
     docs/snapshots/<YYYY-MM-DD>.json   raw log: a list, each run appends one snapshot (Asia/Taipei day)
     docs/series.json                   every snapshot in columns; the only file the site reads; rebuilt on every run

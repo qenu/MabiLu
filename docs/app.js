@@ -509,6 +509,122 @@ function renderRoles(n) {
   }).join("");
 }
 
+/* ---------- look: light/dark and accent, saved in this browser only ---------- */
+const THEMES = [{id: "auto", label: "自動"}, {id: "light", label: "淺色"}, {id: "dark", label: "深色"}];
+const ACCENTS = [{id: "jade", label: "翡翠"}, {id: "blue", label: "海藍"}, {id: "violet", label: "紫藤"},
+  {id: "rose", label: "櫻粉"}, {id: "terra", label: "赤陶"}, {id: "graphite", label: "石墨"}];
+const store = {   // storage can be blocked (private mode, site data off): then the choice just isn't remembered
+  get: (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } },
+  set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) { /* not saved */ } },
+};
+const look = {
+  theme: THEMES.some((t) => t.id === store.get("mabi.theme")) ? store.get("mabi.theme") : "auto",
+  accent: ACCENTS.some((a) => a.id === store.get("mabi.accent")) ? store.get("mabi.accent") : "jade",
+};
+const darkMq = matchMedia("(prefers-color-scheme: dark)");
+function applyLook() {   // the colors are CSS variables, so nothing needs redrawing
+  const d = document.documentElement;
+  d.dataset.theme = look.theme === "auto" ? (darkMq.matches ? "dark" : "light") : look.theme;
+  d.dataset.accent = look.accent;
+  seg($("themes"), THEMES, look.theme, (v) => {
+    look.theme = v; store.set("mabi.theme", v); applyLook();
+    $("themes").querySelector('[data-v="' + v + '"]').focus();   // the buttons were redrawn: keep keyboard focus on the choice
+  });
+  $("accents").innerHTML = ACCENTS.map((a) => '<button type="button" class="sw" data-v="' + a.id + '" style="--sw:var(--a-' + a.id +
+    ')" aria-pressed="' + (a.id === look.accent) + '" aria-label="' + a.label + '" title="' + a.label + '"></button>').join("");
+  for (const b of $("accents").querySelectorAll("button"))
+    b.onclick = () => { look.accent = b.dataset.v; store.set("mabi.accent", look.accent); applyLook(); $("accents").querySelector('[data-v="' + look.accent + '"]').focus(); };
+}
+darkMq.addEventListener("change", () => { if (look.theme === "auto") applyLook(); });
+applyLook();
+
+/* The cog. Open: it rolls left like a wheel (turning by distance / radius) and the controls jump up out of the ground
+   just after it passes each one. Close: it spins, then rolls back right over them and squeezes each one flat.
+   The layout itself only switches between "closed" and "open"; the motion is drawn on top with the Web Animations API.
+   The cog has 8 teeth, so any turn that is a multiple of 45° ends looking exactly like the start. */
+const cogBtn = $("cog"), prefPanel = $("prefPanel"), prefsBox = $("prefs");
+const calm = matchMedia("(prefers-reduced-motion: reduce)");
+let cogBusy = false;
+const center = (r) => r.left + r.width / 2;
+const toothTurn = (deg) => Math.round(deg / 45) * 45 || Math.sign(deg) * 45;   // a whole number of teeth, at least one
+function setOpen(open) {
+  prefsBox.classList.toggle("open", open);
+  prefPanel.hidden = !open;
+  cogBtn.setAttribute("aria-expanded", String(open));
+}
+function openPrefs() {
+  const r0 = cogBtn.getBoundingClientRect();
+  setOpen(true);
+  if (calm.matches) return;
+  const r1 = cogBtn.getBoundingClientRect(), dx = r0.left - r1.left, dy = r0.top - r1.top;
+  const R = cogBtn.firstElementChild.getBoundingClientRect().width / 2, turn = toothTurn(-dx / R * 180 / Math.PI), DUR = 1000;
+  cogBusy = true;
+  // decelerate into place, overshoot a little past the stop and settle back
+  const roll = cogBtn.animate([
+    {transform: `translate(${dx}px,${dy}px) rotate(0deg)`, easing: "cubic-bezier(.3,.6,.4,1)"},
+    {offset: .86, transform: `translate(-4px,0) rotate(${turn - 10}deg)`, easing: "ease-in-out"},
+    {transform: `translate(0,0) rotate(${turn}deg)`},
+  ], {duration: DUR});
+  // each control jumps out of the ground when the cog has just passed it (the cog moves right to left)
+  prefPanel.style.clipPath = "inset(-48px -12px 0 -12px)";   // the ground: nothing shows below the bar's bottom edge
+  const x0 = center(r0), x1 = center(r1), items = [...prefPanel.querySelectorAll("button")];
+  const pops = items.map((b) => {
+    const p = Math.min(1, Math.max(0, (x0 - center(b.getBoundingClientRect())) / ((x0 - x1) || 1)));
+    return b.animate([
+      {transform: "translateY(115%) scale(.7,.5)", opacity: 0},
+      {offset: .42, transform: "translateY(-45%) scale(.9,1.14)", opacity: 1},
+      {offset: .68, transform: "translateY(0) scale(1.14,.84)"},
+      {offset: .84, transform: "translateY(-9%) scale(.97,1.04)"},
+      {transform: "none", opacity: 1},
+    ], {duration: 700, delay: (1 - Math.sqrt(1 - p)) * DUR * .86, easing: "ease-out", fill: "backwards"});
+  });
+  Promise.all([roll.finished, ...pops.map((a) => a.finished)]).finally(() => { prefPanel.style.clipPath = ""; cogBusy = false; });
+}
+function closePrefs() {
+  if (calm.matches) { setOpen(false); return; }
+  cogBusy = true;
+  const rc = cogBtn.getBoundingClientRect(), rp = prefPanel.getBoundingClientRect();
+  const D = rp.right - rc.right, R = cogBtn.firstElementChild.getBoundingClientRect().width / 2, SPIN = 160, ROLL = 700, SQ = 240;
+  const spin = 90, turn = spin + toothTurn(D / R * 180 / Math.PI);   // a quarter turn in place, then roll right
+  const roll = cogBtn.animate([
+    {transform: "translate(0,0) rotate(0deg)", easing: "ease-in"},
+    {offset: SPIN / (SPIN + ROLL), transform: `translate(0,0) rotate(${spin}deg)`, easing: "cubic-bezier(.45,.05,.55,.95)"},
+    {transform: `translate(${D}px,0) rotate(${turn}deg)`},
+  ], {duration: SPIN + ROLL, fill: "forwards"});
+  // each control is squeezed flat into the ground by the time the cog's front edge reaches it
+  const squash = [...prefPanel.querySelectorAll("button")].map((b) => {
+    const r = b.getBoundingClientRect(), p = Math.min(1, Math.max(0, (r.left - rc.right) / (D || 1)));
+    const f = .5 - Math.sin(Math.asin(1 - 2 * p) / 3);   // when the ease-in-out roll reaches p (inverse smoothstep)
+    return b.animate([
+      {transform: "none", opacity: 1},
+      {offset: .3, transform: "scale(1.08,.8)"},
+      {offset: .72, transform: "scale(1.3,.12)", opacity: 1},
+      {transform: "scale(1.36,0)", opacity: 0},
+    ], {duration: SQ, delay: Math.max(0, SPIN + f * ROLL - SQ * .72), easing: "ease-in", fill: "forwards"});
+  });
+  Promise.all([roll.finished, ...squash.map((a) => a.finished)]).then(() => {
+    // The cog now looks like it sits where the closed layout puts it. On a narrow screen the closed cog lives back up
+    // in the title row, so hop it there from where it stopped.
+    const r0 = cogBtn.getBoundingClientRect();
+    roll.cancel(); squash.forEach((a) => a.cancel());
+    setOpen(false);
+    const r1 = cogBtn.getBoundingClientRect(), dx = r0.left - r1.left, dy = r0.top - r1.top;
+    if (Math.abs(dx) + Math.abs(dy) > 2)
+      return cogBtn.animate([
+        {transform: `translate(${dx}px,${dy}px)`},
+        {offset: .6, transform: `translate(${dx * .3}px,${Math.min(dy, 0) * .3 - 10}px)`},
+        {transform: "none"},
+      ], {duration: 320, easing: "ease-out"}).finished;
+  }).finally(() => { cogBusy = false; });
+}
+cogBtn.addEventListener("click", () => {
+  if (cogBusy) return;   // let the current roll finish
+  if (prefPanel.hidden) openPrefs(); else closePrefs();
+});
+prefsBox.addEventListener("keydown", (ev) => {
+  if (ev.key === "Escape" && !prefPanel.hidden && !cogBusy) { closePrefs(); cogBtn.focus(); }
+});
+
 /* ---------- page ---------- */
 function render() {
   seg($("metrics"), TYPES, state.metric, (v) => { state.metric = v; render(); });

@@ -1,6 +1,11 @@
 :root{
-  --bg:#fafaf7;--fg:#1d1d1b;--mut:#65655e;--line:#e4e2da;--card:#fff;--acc:#2f6f5e;
-  /* change semantics: --up is its own green, kept apart from the jade brand --acc (selection/focus only) */
+  color-scheme:light;
+  --bg:#fafaf7;--fg:#1d1d1b;--mut:#65655e;--line:#e4e2da;--card:#fff;
+  /* accents the viewer can pick (saved in localStorage). Each passes 4.5:1 as text on the page, under --bg text
+     as a fill, and under --fg text in the class grid's strongest 49% tint, in both themes. */
+  --a-jade:#2f6f5e;--a-blue:#2f5f9e;--a-violet:#6a4a9c;--a-rose:#a63d63;--a-terra:#a4482b;--a-graphite:#4a4a45;
+  --acc:var(--a-jade);
+  /* change semantics: --up is its own green, kept apart from the brand --acc (selection/focus only) */
   --up:#1e7546;--neg:#8a5a0e;--flat:#ecebe4;
   --shade:rgb(29 29 27 / .22);   /* edge shadows: a darker step than the card in both themes */
   /* chart series: each also colors its 12px name label, so every one is ≥4.5:1 on the card */
@@ -10,17 +15,42 @@
   --t-label:12px;--t-control:14px;--t-data:15px;--t-heading:18px;--t-title:22px;--t-figure:26px;
   --s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:24px;--s6:32px;--s7:48px;--s8:64px;
 }
-@media (prefers-color-scheme:dark){:root{
-  --bg:#161715;--fg:#ecebe5;--mut:#9a9a90;--line:#2c2d2a;--card:#1d1e1b;--acc:#6fc2a9;
+/* dark: the <head> script sets data-theme from the saved choice, or from the system when it is 自動 */
+:root[data-theme=dark]{
+  color-scheme:dark;
+  --bg:#161715;--fg:#ecebe5;--mut:#9a9a90;--line:#2c2d2a;--card:#1d1e1b;
+  --a-jade:#6fc2a9;--a-blue:#7fa8e6;--a-violet:#b49be3;--a-rose:#ea8fb0;--a-terra:#ec9572;--a-graphite:#b8b8ae;
   --up:#56b883;--neg:#e0a640;--flat:#2d2e29;--shade:rgb(0 0 0 / .6);
   --c0:#6fc2a9;--c1:#e5836a;--c2:#7ba3e8;--c3:#e0bd5c;--c4:#c196e0;--c5:#5fc4d2;--c6:#e382b6;--c7:#a3b45c;--c8:#b5a596;--c9:#eda55c;
-}}
+}
+:root[data-accent=blue]{--acc:var(--a-blue)}
+:root[data-accent=violet]{--acc:var(--a-violet)}
+:root[data-accent=rose]{--acc:var(--a-rose)}
+:root[data-accent=terra]{--acc:var(--a-terra)}
+:root[data-accent=graphite]{--acc:var(--a-graphite)}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--fg);font:var(--t-data)/1.5 system-ui,-apple-system,"PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif}
 main{max-width:980px;margin:0 auto;padding:var(--s6) var(--s4) 0}
 h1{font-size:var(--t-title);font-weight:700;margin:0;line-height:1.3;letter-spacing:.01em;text-wrap:balance}
+/* title row: the page name on the left, the viewer's look (light/dark, accent) on the right; wraps under on phones */
+.titlebar{display:flex;align-items:center;gap:var(--s3) var(--s4);flex-wrap:wrap}
+/* the look controls hide behind a cog at the right end. Open, the bar sits to the right of the cog; when the title row
+   has no room for it, flex wraps the whole bar onto its own row (still right-aligned). app.js animates the change. */
+.titlebar h1{min-height:32px;display:flex;align-items:center}   /* as tall as the cog, so the title stays put when the cog leaves its row */
+.prefs{margin-left:auto;display:flex;align-items:center;gap:var(--s3)}
+.cog{position:relative;z-index:1;flex:none;width:32px;height:32px;display:grid;place-items:center;padding:0;border:0;border-radius:50%;
+  background:none;color:var(--mut);cursor:pointer}   /* just the gear; above the buttons, because it rolls over them */
+.cog svg{width:26px;height:26px;display:block}
+.cog:hover,.cog[aria-expanded=true]{color:var(--fg)}
+.cog:focus-visible{border-radius:50%}
+.prefpanel{display:flex;align-items:center;gap:var(--s3)}
+.prefpanel button{transform-origin:50% 100%}   /* they jump out of, and get squeezed into, the ground line under them */
+.swatches{display:inline-flex;gap:2px}
+.sw{width:28px;height:28px;padding:0;border:2px solid transparent;border-radius:50%;background:var(--sw) padding-box;box-shadow:inset 0 0 0 2px var(--bg);cursor:pointer}   /* the inset ring of page color keeps the dot apart from the selection ring */
+.sw:hover{border-color:var(--line)}
+.sw[aria-pressed=true]{border-color:var(--fg)}
 h2{font-size:var(--t-heading);font-weight:600;margin:0;line-height:1.35;letter-spacing:.02em;text-wrap:balance}
 section{margin-top:var(--s7)}
 /* section head: title leads on the left, its controls sit on the right edge of the card below */
@@ -124,7 +154,7 @@ svg text{font-variant-numeric:tabular-nums}
 /* visually hidden, still read by screen readers (table caption) */
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 /* touch screens: toggle buttons get a comfortable tap height (chart name rows are enlarged in app.js) */
-@media (pointer:coarse){.seg button{min-height:40px}.seg.small button{min-height:36px;padding-inline:var(--s3)}}
+@media (pointer:coarse){.seg button{min-height:40px}.seg.small button{min-height:36px;padding-inline:var(--s3)}.sw{width:36px;height:36px}.cog{width:40px;height:40px}.cog svg{width:30px;height:30px}.titlebar h1{min-height:40px}}
 /* chart value axis: pinned to the left while the chart scrolls sideways on narrow screens */
 #chart{display:flex}
 .yaxis{position:sticky;left:0;z-index:1;flex:none;margin-right:calc(-1 * var(--axis-w, 64px));background:var(--card);font-size:var(--t-label);color:var(--mut);font-variant-numeric:tabular-nums;pointer-events:none}
@@ -137,4 +167,6 @@ svg text{font-variant-numeric:tabular-nums}
   .peoplegrid li.top{forced-color-adjust:none;background:Highlight;color:HighlightText}
   .stat.role .bar{outline:1px solid CanvasText}.stat.role .bar span{forced-color-adjust:none;background:Highlight}
   .yaxis{background:Canvas;color:CanvasText}
+  .cog{color:ButtonText}
+  .sw{forced-color-adjust:none;border-color:Canvas}.sw[aria-pressed=true]{border-color:Highlight}
 }
