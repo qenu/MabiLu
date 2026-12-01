@@ -478,12 +478,12 @@ function renderFun() {
     card("沒人玩的職業", absent.length + " 種", absent.length ? absent.join("、") : "每種職業都有人") +
     card("平均綜合最高的職業", best[0], "平均 " + fmt(best[1]) + "（" + best[2] + " 人，2 人以上才算）");
   /* The head count per class as a grid of people: 10 cells per row, one cell per member, so each class's
-     area is exactly its head count (on phones the row is 4 cells and big classes clamp to the row).
+     area is exactly its head count (6 cells on tablets, 4 on phones; big classes clamp to the row).
      The most played class is solid accent; the others are tinted by head count. */
   const top = counts[0][1];
   const cells = counts.map(([c, k]) => {
     const tint = k === top ? "" : ";--tint:" + (9 + 40 * (top > 1 ? (k - 1) / (top - 1) : 0)).toFixed(1) + "%";
-    return '<li class="' + (k === top ? "top" : "") + '" style="--n:' + Math.min(k, 10) + ";--nn:" + Math.min(k, 4) + tint + '"><span class="cn">' + esc(c) +
+    return '<li class="' + (k === top ? "top" : "") + '" style="--n:' + Math.min(k, 10) + ";--n6:" + Math.min(k, 6) + ";--nn:" + Math.min(k, 4) + tint + '"><span class="cn">' + esc(c) +
       '</span><span class="meta"><span class="num">' + k + ' 人</span><span class="num">' + Math.round(k / n * 100) + "%</span></span></li>";
   }).join("");
   $("classList").innerHTML = "<ol>" + cells + '</ol><p class="foot mut">每一格是一位成員 · 共 ' + n + " 人</p>";
