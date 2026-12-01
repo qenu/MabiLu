@@ -102,3 +102,13 @@ CLASS_HASH_TO_NAME = {
     "2058842272": "見習盜賊",
     "2077040965": "大劍戰士",
 }
+
+# The role of each class, for the site's role stats. The order here is the order on the site.
+# DEFAULT_ROLE has every class that is not listed (and 見習 or unknown classes on the site).
+DEFAULT_ROLE = "輸出"
+CLASS_ROLES = {
+    "坦克": ("戰士", "冰霜術士"),
+    "補師": ("祭司", "修道士", "治癒師"),
+    DEFAULT_ROLE: (),
+    "輔助": ("舞者", "吟遊詩人", "樂師"),
+}

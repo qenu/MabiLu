@@ -10,7 +10,7 @@
 <main>
   <header class="top">
     <h1>花朝之約 · Mabinogi Lookup</h1>
-    <div class="sub" id="sub">載入中…</div>
+    <div class="sub" id="sub" role="status">載入中…</div>
     <div class="seg" id="metrics" role="group" aria-label="指標"></div>
     <div class="stats" id="stats"></div>
   </header>
@@ -18,9 +18,9 @@
   <section aria-labelledby="hRoster">
     <div class="sechead">
       <h2 id="hRoster">綜合總覽</h2>
-      <input id="q" type="search" placeholder="搜尋成員或職業" autocomplete="off" aria-label="搜尋成員">
+      <input id="q" type="search" placeholder="搜尋成員或職業" autocomplete="off" aria-label="搜尋成員或職業">
     </div>
-    <div class="card"><table id="roster"></table></div>
+    <div class="card scrollx"><table id="roster"></table></div>
   </section>
 
   <section aria-labelledby="hChart">
@@ -36,17 +36,18 @@
 
   <section aria-labelledby="hClass">
     <div class="sechead"><h2 id="hClass">職業統計</h2></div>
+    <div class="stats roles" id="roles" role="group" aria-label="職責分布"></div>
     <div class="stats" id="fun"></div>
     <div class="card peoplegrid" id="classList" role="group" aria-label="各職業人數"></div>
   </section>
+</main>
 
-  <footer>
+<footer>
     <p><strong>花朝之約 · Mabinogi Mobile Lookup</strong></p>
     <p id="footUpdated"></p>
     <p>資料來源：瑪奇 Mobile 台灣官方。非官方工具，與 Nexon || Devcat 無關。</p>
     <p>Made by community with ❤️ · No rights reserved</p>
-  </footer>
-</main>
+</footer>
 <script src="app.js"></script>
 </body>
 </html>

@@ -32,7 +32,7 @@ const DAY = 86400000;
 const TOL = 6 * 3600e3;   // a window starts at the snapshot nearest to (newest - window), if one is within 6 hours of that time
 
 const state = {metric: TYPES[0].id, sort: {key: "value", dir: -1}, range: "3d", mode: "value", q: ""};
-let snap = {times: [], members: {}}, members = [], allClasses = [], snapCount = 0, isDemo = false, updatedAt = "";
+let snap = {times: [], members: {}}, members = [], allClasses = [], roles = [], snapCount = 0, isDemo = false, updatedAt = "";
 const DEMO = new URLSearchParams(location.search).has("demo"); // ?demo loads demo/series.json
 
 /* Restore metric/win/range/mode/q from the URL so a link or a reload reopens the same view.
@@ -82,6 +82,7 @@ async function load() {
   snap = {times: (j.times || []).map((s) => s * 1000), members: j.members || {}};
   // Only members with a value in the newest snapshot are shown. A member who left, renamed or was not found has no data now, so we leave them out everywhere. Their old snapshots stay in the files.
   allClasses = j.classes || [];             // every class in the game (no 見習), written by the collector
+  roles = j.roles || [];                    // [{name, classes, default}] in display order, from CLASS_ROLES
   members = Object.keys(snap.members).filter((m) => { const s = snapSeries(m, "total"); return s.length && s[s.length - 1].c; });
 }
 /* One point per snapshot: {t, c: {value, rank, class}} or c = null when the member has no value there.
@@ -456,7 +457,7 @@ function renderChart() {
 /* ---------- class stats ---------- */
 function renderFun() {
   const n = members.length;
-  if (!n) { $("fun").innerHTML = '<div class="empty">尚無資料</div>'; $("classList").innerHTML = ""; return; }
+  if (!n) { $("fun").innerHTML = '<div class="empty">尚無資料</div>'; $("classList").innerHTML = ""; $("roles").innerHTML = ""; return; }
   const byClass = {};
   for (const m of members) (byClass[memberClass(m)] = byClass[memberClass(m)] || []).push(m);
   const all = (allClasses.length ? allClasses.slice() : Object.keys(byClass)).sort((a, b) => a.localeCompare(b, "zh-Hant"));
@@ -486,6 +487,26 @@ function renderFun() {
       '</span><span class="meta"><span class="num">' + k + ' 人</span><span class="num">' + Math.round(k / n * 100) + "%</span></span></li>";
   }).join("");
   $("classList").innerHTML = "<ol>" + cells + '</ol><p class="foot mut">每一格是一位成員 · 共 ' + n + " 人</p>";
+  renderRoles(n);
+}
+
+/* Head count per role. A class that no role lists (見習, unknown) counts for the default role. */
+function renderRoles(n) {
+  $("roles").hidden = !roles.length;   // an old series.json has no roles
+  if (!roles.length) return;
+  const roleOf = {}, fallback = (roles.find((r) => r.default) || roles[roles.length - 1]).name;
+  for (const r of roles) for (const c of r.classes) roleOf[c] = r.name;
+  const count = {};
+  for (const m of members) { const r = roleOf[memberClass(m)] || fallback; count[r] = (count[r] || 0) + 1; }
+  // Whole percents that add up to exactly 100: floor each, then give the leftover points to the largest remainders.
+  const raw = roles.map((r) => (count[r.name] || 0) / n * 100), pcts = raw.map(Math.floor);
+  raw.map((v, i) => [v - pcts[i], i]).sort((a, b) => b[0] - a[0]).slice(0, 100 - pcts.reduce((a, b) => a + b, 0)).forEach(([, i]) => pcts[i]++);
+  $("roles").innerHTML = roles.map((r, i) => {
+    const k = count[r.name] || 0, pct = pcts[i];
+    return '<div class="stat role"><div class="rh"><span class="k">' + esc(r.name) + '</span><span class="v">' + pct + '%</span></div>' +
+      '<div class="bar" aria-hidden="true"><span style="width:' + (k / n * 100).toFixed(1) + '%"></span></div>' +
+      '<div class="s"><span class="num">' + k + " 人</span></div></div>";
+  }).join("");
 }
 
 /* ---------- page ---------- */
@@ -502,7 +523,7 @@ load().then(() => {
   $("sub").classList.toggle("demo", isDemo);
   $("sub").textContent = isDemo ? "【示範模擬資料】" : "";   // empty (and hidden) for real data
   const u = updatedAt;   // e.g. 2026-11-02T14:58:00+08:00 : show it as written, in the collector's time zone
-  $("footUpdated").textContent = "更新於 " + (u ? u.slice(0, 10) + " " + u.slice(11, 16) + (u.length > 19 ? "<UTC" + u.slice(19) + ">" : "")
+  $("footUpdated").textContent = "更新於 " + (u ? u.slice(0, 10) + " " + u.slice(11, 16) + (u.length > 19 ? " (UTC" + u.slice(19) + ")" : "")
     : "") + " · 共 " + new Set(snap.times.map(tpeDay)).size + " 天、" + snapCount + " 筆";
   render();
 }).catch((e) => {
@@ -538,6 +559,13 @@ $("roster").addEventListener("mousemove", (ev) => {
   if (td) showTip(winTip(td.dataset.m, td.dataset.w), ev); else hideTip();
 });
 $("roster").addEventListener("mouseleave", hideTip);
+$("roster").addEventListener("click", (ev) => {
+  const td = ev.target.closest("td[data-w]");
+  if (td) showTipFor(winTip(td.dataset.m, td.dataset.w), td);
+});
+document.addEventListener("click", (ev) => {
+  if (!ev.target.closest || !ev.target.closest("#roster td[data-w], #chart .hit")) { highlight(null); hideTip(); }
+});
 $("roster").addEventListener("focusin", (ev) => {
   const td = ev.target.closest("td[data-w]");
   if (td) showTipFor(winTip(td.dataset.m, td.dataset.w), td);
@@ -550,7 +578,13 @@ $("chart").addEventListener("mousemove", (ev) => {
 $("chart").addEventListener("mouseleave", () => { highlight(null); hideTip(); });
 $("chart").addEventListener("focusin", (ev) => {
   const hit = ev.target.closest(".hit");
-  if (hit) { highlight(hit.dataset.i); showTipFor(memberTip(hit.dataset.m), hit); }
+  if (hit) openHit(hit);
+});
+function openHit(hit) { highlight(hit.dataset.i); showTipFor(memberTip(hit.dataset.m), hit); }
+$("chart").addEventListener("click", (ev) => { const hit = ev.target.closest(".hit"); if (hit) openHit(hit); });
+$("chart").addEventListener("keydown", (ev) => {
+  const hit = ev.target.closest(".hit");
+  if (hit && (ev.key === "Enter" || ev.key === " ")) { ev.preventDefault(); openHit(hit); }
 });
 $("chart").addEventListener("focusout", (ev) => { if (ev.target.closest(".hit")) { highlight(null); hideTip(); } });
 document.addEventListener("keydown", (ev) => { if (ev.key === "Escape") hideTip(); });

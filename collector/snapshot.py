@@ -19,13 +19,29 @@ import re
 from datetime import datetime
 from zoneinfo import ZoneInfo
 
-from const import CLASS_HASH_TO_NAME, POWERS, RANKING_TYPE, SERIES_FILE, SNAP_DIR, TIMEZONE, WORLD_ID
+from const import CLASS_HASH_TO_NAME, CLASS_ROLES, DEFAULT_ROLE, POWERS, RANKING_TYPE, SERIES_FILE, SNAP_DIR, TIMEZONE, WORLD_ID
 
 DAY_FILE = re.compile(r"^\d{4}-\d{2}-\d{2}\.json$")
 RECORD_KEYS = {"char_name", "class", "rank", *POWERS}
 VERSION = 3
 # Every class in the game, for the site's class stats, sorted by name. The 見習 (apprentice) classes are left out.
 ALL_CLASSES = sorted(c for c in set(CLASS_HASH_TO_NAME.values()) if "見習" not in c)
+
+
+def _roles():
+    """CLASS_ROLES with DEFAULT_ROLE filled in: [{"name", "classes", "default"}], in display order.
+    Raise ValueError if a listed class is not a class in CLASS_HASH_TO_NAME (a typo) or is in two roles."""
+    listed = [c for classes in CLASS_ROLES.values() for c in classes]
+    wrong = [c for c in listed if c not in ALL_CLASSES]
+    twice = sorted({c for c in listed if listed.count(c) > 1})
+    if wrong or twice:
+        raise ValueError(f"CLASS_ROLES: not a class {wrong}, in two roles {twice}")
+    rest = [c for c in ALL_CLASSES if c not in listed]
+    return [{"name": r, "classes": sorted(rest) if r == DEFAULT_ROLE else sorted(classes), "default": r == DEFAULT_ROLE}
+            for r, classes in CLASS_ROLES.items()]
+
+
+ROLES = _roles()
 
 
 def now():
@@ -123,6 +139,7 @@ def series_from(snaps):
         "updated_at": snaps[-1]["taken_at"] if snaps else None,
         "times": [int(datetime.fromisoformat(s["taken_at"]).timestamp()) for s in snaps],
         "classes": ALL_CLASSES,
+        "roles": ROLES,
         "members": members,
     }
 
