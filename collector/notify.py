@@ -18,15 +18,19 @@ def tag(when, style):
     return f"<t:{int(when.timestamp())}:{style}>"
 
 
-def summary(taken_at, found, missing, calls, retries, errors, published, next_at):
-    """The message for a run that wrote its snapshot."""
-    bad = bool(missing or errors)
+def summary(taken_at, found, missing, calls, retries, errors, published, next_at, unknown=None):
+    """The message for a run that wrote its snapshot.
+    `unknown` maps each class name that is not in CLASS_HASH_TO_NAME to the members who have it."""
+    unknown = unknown or {}
+    bad = bool(missing or errors or unknown)
     lines = [f"{'⚠️' if bad else '✅'} **mabilookup {'done with warnings' if bad else 'OK'}** · {tag(taken_at, 'f')}",
              f"{found} found · {len(missing)} not found · {calls} calls · {retries} retries · {published}"]
     if missing:
         lines.append("not found: " + ", ".join(missing))
     if errors:
         lines.append(f"{errors} unreadable rows")
+    for cls, names in unknown.items():
+        lines.append(f"new class `{cls}` ({', '.join(names)}): add it to CLASS_HASH_TO_NAME")
     lines.append(f"next run {tag(next_at, 'R')}")
     return "\n".join(lines), False
 

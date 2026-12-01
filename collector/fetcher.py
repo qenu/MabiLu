@@ -18,6 +18,7 @@ import snapshot
 from const import (
     API_URL,
     CLASS_HASH_TO_NAME,
+    UNKNOWN_CLASS,
     CHROME_BINARY,
     CHROMEDRIVER_PATH,
     DELAY_SEC,
@@ -98,7 +99,7 @@ def to_record(row):
     h = "" if sm.get("gc_class") is None else str(sm["gc_class"])
     return {
         "char_name": sm["gc_name"],
-        "class": CLASS_HASH_TO_NAME.get(h, f"unknown_class:{h}"),
+        "class": CLASS_HASH_TO_NAME.get(h, f"{UNKNOWN_CLASS}{h}"),
         "rank": int(row["ranking"]),
         "combatpower": _power(sm.get("gc_combat_power")),
         "livingpower": _power(sm.get("life_power")),

@@ -87,7 +87,9 @@ A snapshot has one record per member that was found:
 
 The site shows every snapshot as it is. There is no daily-max rule, so a dip (a gear swap, for example) is shown as it happened.
 `series.json` has, for each member, the 3 powers, the total rank and the newest class, one value per snapshot.
-`series.json` also has `classes`: every class in the game from `CLASS_HASH_TO_NAME`, without the 見習 classes. The site uses it for the class stats.
+`series.json` also has `classes`: every class in the game from `CLASS_HASH_TO_NAME`, without the 見習 classes, sorted by name. The site uses it for the class stats.
+
+**A new class:** when the API returns a `gc_class` that `CLASS_HASH_TO_NAME` does not have, the member's class is stored as `unknown_class:<number>`, the run prints it, and the Discord message is `⚠️ done with warnings` with a `new class` line naming the members. Add the number and the name to `CLASS_HASH_TO_NAME` in `const.py`; the next run shows the right name.
 The site adds the 3 powers to get the total. The file grows by about 1.2 KB per snapshot (about 1.7 MB a year at 4 runs a day).
 
 **Change columns (1 日, 3 日, 14 日, 全期間):** the newest snapshot minus a start snapshot. For 1 日, 3 日 and 14 日 the

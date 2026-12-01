@@ -15,7 +15,7 @@ import json
 import sys
 
 import snapshot
-from const import ROOT, SERIES_FILE, SNAP_DIR
+from const import ROOT, SERIES_FILE, SNAP_DIR, UNKNOWN_CLASS
 from gitpush import commit_and_push
 import notify
 from notify import send
@@ -81,6 +81,12 @@ def main():
           + (f", {result.retries} retries" if result.retries else ""))
     if missing:
         print("not found:", ", ".join(missing))
+    unknown = {}
+    for rec in records:
+        if rec["class"].startswith(UNKNOWN_CLASS):
+            unknown.setdefault(rec["class"], []).append(rec["char_name"])
+    for cls, names in unknown.items():
+        print(f"new class {cls} ({', '.join(names)}): add it to CLASS_HASH_TO_NAME in const.py")
     if args.dry_run:
         print(json.dumps(snap, ensure_ascii=False, indent=2))
         return
@@ -90,7 +96,7 @@ def main():
     print(f"appended to {path.relative_to(ROOT)} · series has {data['snapshot_count']} snapshots")
     published = publish(f"snapshot {snap['taken_at']}", args)
     send(notify.summary(taken_at, len(records), missing, result.requests, result.retries,
-                        result.errors, published, next_run(snapshot.now())))
+                        result.errors, published, next_run(snapshot.now()), unknown))
 
 
 if __name__ == "__main__":

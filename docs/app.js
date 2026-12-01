@@ -459,7 +459,7 @@ function renderFun() {
   if (!n) { $("fun").innerHTML = '<div class="empty">尚無資料</div>'; $("classList").innerHTML = ""; return; }
   const byClass = {};
   for (const m of members) (byClass[memberClass(m)] = byClass[memberClass(m)] || []).push(m);
-  const all = allClasses.length ? allClasses : Object.keys(byClass);
+  const all = (allClasses.length ? allClasses.slice() : Object.keys(byClass)).sort((a, b) => a.localeCompare(b, "zh-Hant"));
   const counts = Object.keys(byClass).map((c) => [c, byClass[c].length])
     .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], "zh-Hant"));
   const absent = all.filter((c) => !byClass[c]);

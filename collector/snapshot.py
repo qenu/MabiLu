@@ -24,8 +24,8 @@ from const import CLASS_HASH_TO_NAME, POWERS, RANKING_TYPE, SERIES_FILE, SNAP_DI
 DAY_FILE = re.compile(r"^\d{4}-\d{2}-\d{2}\.json$")
 RECORD_KEYS = {"char_name", "class", "rank", *POWERS}
 VERSION = 3
-# Every class in the game, for the site's class stats. The 見習 (apprentice) classes are left out.
-ALL_CLASSES = [c for c in dict.fromkeys(CLASS_HASH_TO_NAME.values()) if "見習" not in c]
+# Every class in the game, for the site's class stats, sorted by name. The 見習 (apprentice) classes are left out.
+ALL_CLASSES = sorted(c for c in set(CLASS_HASH_TO_NAME.values()) if "見習" not in c)
 
 
 def now():

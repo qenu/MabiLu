@@ -72,6 +72,9 @@ POWERS = ("combatpower", "livingpower", "attractiveness")
 
 PLAYERS_FILE = ROOT / "player.json"     # the guild members: a JSON list of in-game char_name
 
+# A gc_class the map does not have is stored as UNKNOWN_CLASS + the number, and the run ends with a warning.
+UNKNOWN_CLASS = "unknown_class:"
+
 CLASS_HASH_TO_NAME = {
     "33220478": "見習戰士",
     "204163716": "修道士",
