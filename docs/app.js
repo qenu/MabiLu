@@ -541,12 +541,15 @@ applyLook();
 /* The cog. Open: it rolls left like a wheel (turning by distance / radius) and the controls jump up out of the ground
    just after it passes each one. Close: it spins, then rolls back right over them and squeezes each one flat.
    The layout itself only switches between "closed" and "open"; the motion is drawn on top with the Web Animations API.
-   The cog has 8 teeth, so any turn that is a multiple of 45° ends looking exactly like the start. */
+   The turn is capped at one revolution (see rollTurn). The cog has 6 teeth, so any turn that is a multiple of 60° ends looking exactly like the start. */
 const cogBtn = $("cog"), prefPanel = $("prefPanel"), prefsBox = $("prefs");
 const calm = matchMedia("(prefers-reduced-motion: reduce)");
 let cogBusy = false;
 const center = (r) => r.left + r.width / 2;
-const toothTurn = (deg) => Math.round(deg / 45) * 45 || Math.sign(deg) * 45;   // a whole number of teeth, at least one
+const toothTurn = (deg) => Math.round(deg / 60) * 60 || Math.sign(deg) * 60;   // a whole number of teeth, at least one
+// How far the cog turns over a roll of dist px. A true roll (dist / radius) is 4+ turns on a wide screen: so fast that
+// each frame jumps most of a tooth and the eye sees the picture swap instead of a spin. One turn at most keeps it readable.
+const rollTurn = (dist) => toothTurn(Math.sign(dist) * Math.min(360, Math.abs(dist) / (cogBtn.firstElementChild.getBoundingClientRect().width / 2) * 180 / Math.PI));
 function setOpen(open) {
   prefsBox.classList.toggle("open", open);
   prefPanel.hidden = !open;
@@ -557,7 +560,7 @@ function openPrefs() {
   setOpen(true);
   if (calm.matches) return;
   const r1 = cogBtn.getBoundingClientRect(), dx = r0.left - r1.left, dy = r0.top - r1.top;
-  const R = cogBtn.firstElementChild.getBoundingClientRect().width / 2, turn = toothTurn(-dx / R * 180 / Math.PI), DUR = 1000;
+  const turn = rollTurn(-dx), DUR = 1000;
   cogBusy = true;
   // decelerate into place, overshoot a little past the stop and settle back
   const roll = cogBtn.animate([
@@ -584,8 +587,8 @@ function closePrefs() {
   if (calm.matches) { setOpen(false); return; }
   cogBusy = true;
   const rc = cogBtn.getBoundingClientRect(), rp = prefPanel.getBoundingClientRect();
-  const D = rp.right - rc.right, R = cogBtn.firstElementChild.getBoundingClientRect().width / 2, SPIN = 160, ROLL = 700, SQ = 240;
-  const spin = 90, turn = spin + toothTurn(D / R * 180 / Math.PI);   // a quarter turn in place, then roll right
+  const D = rp.right - rc.right, SPIN = 160, ROLL = 700, SQ = 240;
+  const spin = 60, turn = spin + rollTurn(D);   // one tooth's turn in place, then roll right
   const roll = cogBtn.animate([
     {transform: "translate(0,0) rotate(0deg)", easing: "ease-in"},
     {offset: SPIN / (SPIN + ROLL), transform: `translate(0,0) rotate(${spin}deg)`, easing: "cubic-bezier(.45,.05,.55,.95)"},
@@ -608,7 +611,8 @@ function closePrefs() {
     const r0 = cogBtn.getBoundingClientRect();
     roll.cancel(); squash.forEach((a) => a.cancel());
     setOpen(false);
-    const r1 = cogBtn.getBoundingClientRect(), dx = r0.left - r1.left, dy = r0.top - r1.top;
+    // compare centers: r0 is the box of a cog still turned by the roll, which is bigger than the cog itself
+    const r1 = cogBtn.getBoundingClientRect(), dx = center(r0) - center(r1), dy = (r0.top + r0.bottom - r1.top - r1.bottom) / 2;
     if (Math.abs(dx) + Math.abs(dy) > 2)
       return cogBtn.animate([
         {transform: `translate(${dx}px,${dy}px)`},
