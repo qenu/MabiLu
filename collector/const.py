@@ -101,6 +101,7 @@ CLASS_HASH_TO_NAME = {
     "2017961297": "見習吟遊詩人",
     "2058842272": "見習盜賊",
     "2077040965": "大劍戰士",
+    "1063887341": "暗黑術士",
 }
 
 # The role of each class, for the site's role stats. The order here is the order on the site.
