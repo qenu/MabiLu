@@ -742,5 +742,253 @@
     "attractiveness": 20560
    }
   ]
+ },
+ {
+  "version": 3,
+  "taken_at": "2026-12-30T23:00:01+08:00",
+  "world_id": "2",
+  "ranking_type": "total",
+  "data": [
+   {
+    "char_name": "絢爛",
+    "class": "魔法師",
+    "rank": 2,
+    "combatpower": 65207,
+    "livingpower": 33906,
+    "attractiveness": 51081
+   },
+   {
+    "char_name": "歐緣緣",
+    "class": "電擊術士",
+    "rank": 13,
+    "combatpower": 60935,
+    "livingpower": 33072,
+    "attractiveness": 50798
+   },
+   {
+    "char_name": "淡淡的人",
+    "class": "魔法師",
+    "rank": 24,
+    "combatpower": 64204,
+    "livingpower": 27939,
+    "attractiveness": 50449
+   },
+   {
+    "char_name": "香草鬆餅",
+    "class": "冰霜術士",
+    "rank": 25,
+    "combatpower": 61500,
+    "livingpower": 30017,
+    "attractiveness": 51050
+   },
+   {
+    "char_name": "鶴唳風聲",
+    "class": "雙刀客",
+    "rank": 26,
+    "combatpower": 61227,
+    "livingpower": 29965,
+    "attractiveness": 51157
+   },
+   {
+    "char_name": "帕菈蒂",
+    "class": "雙刀客",
+    "rank": 35,
+    "combatpower": 61140,
+    "livingpower": 28696,
+    "attractiveness": 51169
+   },
+   {
+    "char_name": "女神a純不純",
+    "class": "弓手",
+    "rank": 36,
+    "combatpower": 62568,
+    "livingpower": 27330,
+    "attractiveness": 50957
+   },
+   {
+    "char_name": "伊芙lEve",
+    "class": "劍術士",
+    "rank": 38,
+    "combatpower": 62349,
+    "livingpower": 27517,
+    "attractiveness": 50948
+   },
+   {
+    "char_name": "Nao",
+    "class": "劍術士",
+    "rank": 55,
+    "combatpower": 59436,
+    "livingpower": 28463,
+    "attractiveness": 51208
+   },
+   {
+    "char_name": "豚豚君",
+    "class": "戰士",
+    "rank": 59,
+    "combatpower": 60851,
+    "livingpower": 26712,
+    "attractiveness": 51018
+   },
+   {
+    "char_name": "小果醬",
+    "class": "治癒師",
+    "rank": 54,
+    "combatpower": 58312,
+    "livingpower": 30153,
+    "attractiveness": 50643
+   },
+   {
+    "char_name": "冀希",
+    "class": "劍術士",
+    "rank": 170,
+    "combatpower": 59424,
+    "livingpower": 24413,
+    "attractiveness": 47759
+   },
+   {
+    "char_name": "嘿奴界的驕傲",
+    "class": "冰霜術士",
+    "rank": 179,
+    "combatpower": 57903,
+    "livingpower": 26368,
+    "attractiveness": 47033
+   },
+   {
+    "char_name": "茉漓",
+    "class": "弓手",
+    "rank": 240,
+    "combatpower": 57270,
+    "livingpower": 29095,
+    "attractiveness": 42781
+   },
+   {
+    "char_name": "限量發行",
+    "class": "祭司",
+    "rank": 137,
+    "combatpower": 56532,
+    "livingpower": 25891,
+    "attractiveness": 50688
+   },
+   {
+    "char_name": "千鳥",
+    "class": "吟遊詩人",
+    "rank": 277,
+    "combatpower": 57601,
+    "livingpower": 25593,
+    "attractiveness": 44657
+   },
+   {
+    "char_name": "錦月",
+    "class": "暗黑術士",
+    "rank": 366,
+    "combatpower": 54823,
+    "livingpower": 25639,
+    "attractiveness": 45010
+   },
+   {
+    "char_name": "菲八啾比茉莉安",
+    "class": "治癒師",
+    "rank": 285,
+    "combatpower": 56258,
+    "livingpower": 29425,
+    "attractiveness": 42026
+   },
+   {
+    "char_name": "肯泰羅",
+    "class": "大劍戰士",
+    "rank": 394,
+    "combatpower": 59801,
+    "livingpower": 20241,
+    "attractiveness": 44774
+   },
+   {
+    "char_name": "白殤",
+    "class": "治癒師",
+    "rank": 503,
+    "combatpower": 57232,
+    "livingpower": 20327,
+    "attractiveness": 44856
+   },
+   {
+    "char_name": "伊普拉斯",
+    "class": "大劍戰士",
+    "rank": 434,
+    "combatpower": 58157,
+    "livingpower": 21790,
+    "attractiveness": 43985
+   },
+   {
+    "char_name": "羅莎莉亞阿斯蒙蒂斯",
+    "class": "暗黑術士",
+    "rank": 826,
+    "combatpower": 53555,
+    "livingpower": 20472,
+    "attractiveness": 41043
+   },
+   {
+    "char_name": "聚寶財神",
+    "class": "雙刀客",
+    "rank": 788,
+    "combatpower": 55726,
+    "livingpower": 19804,
+    "attractiveness": 40277
+   },
+   {
+    "char_name": "秋霜寒",
+    "class": "火焰術士",
+    "rank": 880,
+    "combatpower": 56307,
+    "livingpower": 28146,
+    "attractiveness": 29020
+   },
+   {
+    "char_name": "紐東容易紐西蘭",
+    "class": "弩手",
+    "rank": 511,
+    "combatpower": 51920,
+    "livingpower": 28637,
+    "attractiveness": 41675
+   },
+   {
+    "char_name": "Aozaki",
+    "class": "劍術士",
+    "rank": 1386,
+    "combatpower": 51801,
+    "livingpower": 26005,
+    "attractiveness": 26468
+   },
+   {
+    "char_name": "雪花朵朵",
+    "class": "暗黑術士",
+    "rank": 1510,
+    "combatpower": 52986,
+    "livingpower": 23922,
+    "attractiveness": 25681
+   },
+   {
+    "char_name": "飯糰t",
+    "class": "祭司",
+    "rank": 1776,
+    "combatpower": 52748,
+    "livingpower": 22345,
+    "attractiveness": 24467
+   },
+   {
+    "char_name": "心海第一可愛",
+    "class": "吟遊詩人",
+    "rank": 1967,
+    "combatpower": 51683,
+    "livingpower": 24959,
+    "attractiveness": 21212
+   },
+   {
+    "char_name": "喵嗚r",
+    "class": "弓手",
+    "rank": 3319,
+    "combatpower": 49382,
+    "livingpower": 20183,
+    "attractiveness": 20568
+   }
+  ]
  }
 ]
